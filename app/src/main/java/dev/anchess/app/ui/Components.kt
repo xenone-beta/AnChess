@@ -94,8 +94,18 @@ fun PlayerBar(
     active: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Avatar(name, avatarColor, 38)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (active) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.clip(CircleShape).background(if (active) MaterialTheme.colorScheme.primary else Color.Transparent).padding(2.dp)) {
+            Avatar(name, avatarColor, 38)
+        }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

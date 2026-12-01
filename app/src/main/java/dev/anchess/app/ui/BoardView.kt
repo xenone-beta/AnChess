@@ -6,6 +6,13 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,11 +66,25 @@ fun BoardView(
     val onDragStartNow by rememberUpdatedState(onDragStart)
     val onTapNow by rememberUpdatedState(onTap)
     val onDropNow by rememberUpdatedState(onDrop)
+    // the piece that just moved glides from its old square; a move made by dragging lands where it was dropped
+    val glide = remember { Animatable(1f) }
+    val firstRun = remember { booleanArrayOf(true) }
+    val droppedAt = remember { longArrayOf(0L) }
+    LaunchedEffect(lastMove) {
+        if (firstRun[0]) { firstRun[0] = false; return@LaunchedEffect }
+        if (lastMove == null || System.currentTimeMillis() - droppedAt[0] < 400) {
+            glide.snapTo(1f)
+        } else {
+            glide.snapTo(0f)
+            glide.animateTo(1f, tween(170, easing = FastOutSlowInEasing))
+        }
+    }
 
     Canvas(
         modifier
             .fillMaxWidth()
             .aspectRatio(1f)
+            .shadow(8.dp, RoundedCornerShape(8.dp))
             .pointerInput(flipped, interactive) {
                 if (!interactive) return@pointerInput
                 awaitEachGesture {
@@ -91,7 +112,7 @@ fun BoardView(
                     }
                     if (dragging) {
                         dragFrom = -1
-                        if (completed) onDropNow(from, squareAt(last))
+                        if (completed) { droppedAt[0] = System.currentTimeMillis(); onDropNow(from, squareAt(last)) }
                     } else if (completed) {
                         onTapNow(from)
                     }
@@ -111,6 +132,8 @@ fun BoardView(
             val light = (Sq.file(sq) + Sq.rank(sq)) % 2 == 1
             drawRect(if (light) colors.light else colors.dark, topLeft(sq), androidx.compose.ui.geometry.Size(cell, cell))
         }
+        // a soft light from the top makes the board look less flat
+        drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Black.copy(alpha = 0.09f))), Offset.Zero, size)
         if (lastMove != null) {
             for (sq in intArrayOf(lastMove.from, lastMove.to)) drawRect(colors.lastMove, topLeft(sq), androidx.compose.ui.geometry.Size(cell, cell))
         }
@@ -147,7 +170,13 @@ fun BoardView(
         for (sq in 0 until 64) {
             val p = position.at(sq)
             if (p == 0 || sq == dragFrom) continue
-            drawPiece(p, topLeft(sq) + Offset(cell * 0.04f, cell * 0.04f), cell * 0.92f)
+            var at = topLeft(sq)
+            val g = glide.value
+            if (g < 1f && lastMove != null && sq == lastMove.to) {
+                val from = topLeft(lastMove.from)
+                at = Offset(from.x + (at.x - from.x) * g, from.y + (at.y - from.y) * g)
+            }
+            drawPiece(p, at + Offset(cell * 0.04f, cell * 0.04f), cell * 0.92f)
         }
         for (a in arrows) drawArrow(topLeft(a.from) + Offset(cell / 2, cell / 2), topLeft(a.to) + Offset(cell / 2, cell / 2), cell, arrowColor)
         if (dragFrom >= 0) {

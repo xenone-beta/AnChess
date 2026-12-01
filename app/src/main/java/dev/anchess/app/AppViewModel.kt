@@ -20,6 +20,8 @@ import dev.anchess.app.chess.PuzzleStep
 import dev.anchess.app.chess.Review
 import dev.anchess.app.chess.ReviewResult
 import dev.anchess.app.chess.San
+import dev.anchess.app.data.NAME_MAX
+import dev.anchess.app.data.RATINGS_MAX
 import dev.anchess.app.data.GameRecord
 import dev.anchess.app.data.PuzzleSource
 import dev.anchess.app.data.SavedGame
@@ -207,7 +209,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // with little time left the bot thinks faster
             val capped = if (s.timed) level.copy(timeMs = minOf(level.timeMs, (clock / 25).coerceAtLeast(60))) else level
             val move = withContext(Dispatchers.Default) { Bot.choose(pos, capped, earlier, random) }
-            val wait = 350 - (System.currentTimeMillis() - started)
+            val wait = 200 - (System.currentTimeMillis() - started)
             if (wait > 0) delay(wait)
             if (!isActive || s.finished || s.game.plyCount != plyAtStart) return@launch
             s.thinking = false
@@ -311,11 +313,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val k = if (st.games < 30) 40 else 24
             // games that end before a few moves are played do not move the rating
             delta = if (s.game.plyCount < 4) 0 else (k * (score - expected)).roundToInt()
+            val counted = s.game.plyCount >= 4
+            val newRating = (st.rating + delta).coerceIn(100, 3500)
+            val streak = if (score == 1.0) st.winStreak + 1 else 0
             st = st.copy(
-                rating = (st.rating + delta).coerceIn(100, 3500),
+                rating = newRating,
                 wins = st.wins + if (score == 1.0) 1 else 0,
                 draws = st.draws + if (score == 0.5) 1 else 0,
                 losses = st.losses + if (score == 0.0) 1 else 0,
+                peak = maxOf(st.peak, newRating),
+                ratings = if (counted) (st.ratings + newRating).takeLast(RATINGS_MAX) else st.ratings,
+                since = if (st.since == 0L) System.currentTimeMillis() else st.since,
+                winStreak = streak,
+                bestWinStreak = maxOf(st.bestWinStreak, streak),
+                bestWinElo = if (score == 1.0 && counted) maxOf(st.bestWinElo, s.bot.elo) else st.bestWinElo,
             )
             stats = st
             store.saveStats(st)
@@ -336,6 +347,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.saveSaved(null)
         s.end = EndInfo(outcome, reason, delta, st.rating, id)
         s.bump()
+    }
+
+    fun setName(name: String) {
+        stats = stats.copy(name = name.trim().take(NAME_MAX))
+        store.saveStats(stats)
     }
 
     fun deleteRecord(id: Long) {
@@ -475,6 +491,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val streak = if (solved && ps.clean) stats.puzzleStreak + 1 else 0
         stats = stats.copy(
             puzzleRating = (stats.puzzleRating + delta).coerceIn(100, 3500),
+            puzzlePeak = maxOf(stats.puzzlePeak, (stats.puzzleRating + delta).coerceIn(100, 3500)),
             puzzlesSolved = stats.puzzlesSolved + if (solved) 1 else 0,
             puzzleStreak = streak,
             bestStreak = maxOf(stats.bestStreak, streak),

@@ -17,14 +17,14 @@ data class BotLevel(
 ) {
     companion object {
         val ALL = listOf(
-            BotLevel(1, "Pip", 300, 1, 200, 400, 0.45),
-            BotLevel(2, "Mabel", 500, 1, 200, 250, 0.25),
-            BotLevel(3, "Otis", 700, 2, 400, 160, 0.12),
-            BotLevel(4, "Juno", 900, 2, 600, 90, 0.05),
-            BotLevel(5, "Rex", 1200, 3, 900, 50, 0.02),
-            BotLevel(6, "Sasha", 1500, 3, 1500, 20, 0.0),
-            BotLevel(7, "Viktor", 1800, 4, 2500, 10, 0.0),
-            BotLevel(8, "Orion", 2100, 6, 4000, 0, 0.0),
+            BotLevel(1, "Pip", 300, 1, 150, 400, 0.45),
+            BotLevel(2, "Mabel", 500, 1, 150, 250, 0.25),
+            BotLevel(3, "Otis", 700, 2, 250, 160, 0.12),
+            BotLevel(4, "Juno", 900, 3, 400, 90, 0.05),
+            BotLevel(5, "Rex", 1200, 4, 600, 50, 0.02),
+            BotLevel(6, "Sasha", 1500, 5, 900, 20, 0.0),
+            BotLevel(7, "Viktor", 1800, 6, 1500, 10, 0.0),
+            BotLevel(8, "Orion", 2100, 8, 2500, 0, 0.0),
         )
         fun byId(id: Int) = ALL.firstOrNull { it.id == id } ?: ALL[3]
     }
@@ -141,11 +141,26 @@ object Bot {
         return moves.sortedByDescending { if (first != null && it == first) Int.MAX_VALUE else orderScore(pos, it) }
     }
 
+    private fun pack(m: Move): Int = m.from or (m.to shl 6) or (m.promo shl 12)
+    private fun unpack(v: Int): Move? = if (v == 0) null else Move(v and 63, (v shr 6) and 63, (v shr 12) and 7)
+
+    /** A fixed-size transposition table; one per search so threads never share it. */
+    class Table(bits: Int = 16) {
+        private val mask = (1 shl bits) - 1
+        val keys = LongArray(1 shl bits)
+        val scores = IntArray(1 shl bits)
+        /** depth in bits 0..7, bound kind in 8..9 (1 exact, 2 lower, 3 upper), move from bit 10. */
+        val meta = IntArray(1 shl bits)
+        fun slot(hash: Long) = (hash.toInt() xor (hash ushr 32).toInt()) and mask
+    }
+
     /** One search run. Stops quietly when its deadline passes ([aborted] becomes true). */
-    class Searcher(private val deadline: Long, private val earlier: Set<Long>) {
+    class Searcher(private val deadline: Long, private val earlier: Set<Long>, private val tt: Table = Table()) {
         var aborted = false
         var nodes = 0L
         private val path = LongArray(256)
+        private val killers = Array(128) { IntArray(2) }
+        private val history = Array(2) { IntArray(64 * 64) }
 
         private fun timeUp(): Boolean {
             if (deadline == Long.MAX_VALUE) return false
@@ -159,7 +174,35 @@ object Bot {
             return hash in earlier
         }
 
-        fun search(pos: Position, depth: Int, alphaIn: Int, beta: Int, ply: Int): Int {
+        private fun hasPieces(pos: Position, white: Boolean): Boolean {
+            for (i in 0 until 64) {
+                val p = pos.board[i]
+                if (p != 0 && Pc.isWhite(p) == white) {
+                    val t = Pc.type(p)
+                    if (t != Pc.P && t != Pc.K) return true
+                }
+            }
+            return false
+        }
+
+        private fun moveScore(pos: Position, m: Move, ttMove: Int, ply: Int): Int {
+            val code = pack(m)
+            if (code == ttMove) return 10_000_000
+            val victim = pos.at(m.to)
+            val mover = Pc.type(pos.at(m.from))
+            val capture = victim != 0 || (mover == Pc.P && Sq.file(m.from) != Sq.file(m.to))
+            if (capture) {
+                val v = if (victim != 0) Pc.VALUE[Pc.type(victim)] else 100
+                return 1_000_000 + 10 * v - mover
+            }
+            if (m.promo != 0) return 900_000 + Pc.VALUE[m.promo]
+            val k = killers[ply]
+            if (k[0] == code) return 800_000
+            if (k[1] == code) return 700_000
+            return history[if (pos.whiteToMove) 0 else 1][m.from * 64 + m.to]
+        }
+
+        fun search(pos: Position, depth: Int, alphaIn: Int, beta: Int, ply: Int, allowNull: Boolean = true): Int {
             nodes++
             if (timeUp()) return 0
             val hash = pos.hash()
@@ -170,16 +213,84 @@ object Bot {
             val inCheck = pos.inCheck()
             val d = if (inCheck && ply < 40) depth + 1 else depth
             if (d <= 0) return quiesce(pos, alpha, beta, ply)
-            val moves = ordered(pos, pos.legalMoves())
-            if (moves.isEmpty()) return if (inCheck) -MATE + ply else 0
-            var best = -INF
-            for (m in moves) {
-                val score = -search(pos.play(m), d - 1, -beta, -alpha, ply + 1)
-                if (aborted) return 0
-                if (score > best) best = score
-                if (score > alpha) alpha = score
-                if (alpha >= beta) break
+
+            val slot = tt.slot(hash)
+            var ttMove = 0
+            if (tt.keys[slot] == hash) {
+                val meta = tt.meta[slot]
+                ttMove = meta shr 10
+                if (ply > 0 && (meta and 255) >= d) {
+                    var s = tt.scores[slot]
+                    if (s > MATE - 200) s -= ply else if (s < -MATE + 200) s += ply
+                    when ((meta shr 8) and 3) {
+                        1 -> return s
+                        2 -> if (s >= beta) return s
+                        3 -> if (s <= alpha) return s
+                    }
+                }
             }
+
+            // null move: if passing still beats beta, this node is not worth searching in full
+            if (allowNull && !inCheck && d >= 3 && ply > 0 && beta < MATE - 200 && hasPieces(pos, pos.whiteToMove)) {
+                if (evaluate(pos) >= beta) {
+                    val r = if (d >= 6) 3 else 2
+                    val s = -search(pos.passTurn(), d - 1 - r, -beta, -beta + 1, ply + 1, false)
+                    if (aborted) return 0
+                    if (s >= beta) return beta
+                }
+            }
+
+            val pseudo = ArrayList(pos.pseudoMoves())
+            val n = pseudo.size
+            val scores = IntArray(n) { moveScore(pos, pseudo[it], ttMove, ply) }
+            val mover = pos.whiteToMove
+            var best = -INF
+            var bestMove = 0
+            var legal = 0
+            var kind = 3
+            for (i in 0 until n) {
+                // pick the best remaining move
+                var bi = i
+                for (j in i + 1 until n) if (scores[j] > scores[bi]) bi = j
+                val m = pseudo[bi]
+                val sc = scores[bi]
+                scores[bi] = scores[i]; pseudo[bi] = pseudo[i]; pseudo[i] = m; scores[i] = sc
+
+                val next = pos.play(m)
+                val ks = next.kingSquare(mover)
+                if (ks < 0 || next.isAttacked(ks, !mover)) continue
+                legal++
+                val quiet = sc < 700_000 && m.promo == 0
+                var score: Int
+                if (legal == 1) {
+                    score = -search(next, d - 1, -beta, -alpha, ply + 1)
+                } else {
+                    var reduce = 0
+                    if (d >= 3 && legal > 3 && quiet && !inCheck) reduce = if (legal > 8) 2 else 1
+                    score = -search(next, d - 1 - reduce, -alpha - 1, -alpha, ply + 1)
+                    if (!aborted && score > alpha && reduce > 0) score = -search(next, d - 1, -alpha - 1, -alpha, ply + 1)
+                    if (!aborted && score > alpha && score < beta) score = -search(next, d - 1, -beta, -alpha, ply + 1)
+                }
+                if (aborted) return 0
+                if (score > best) { best = score; bestMove = pack(m) }
+                if (score > alpha) { alpha = score; kind = 1 }
+                if (alpha >= beta) {
+                    kind = 2
+                    if (quiet) {
+                        val k = killers[ply]
+                        if (k[0] != pack(m)) { k[1] = k[0]; k[0] = pack(m) }
+                        history[if (mover) 0 else 1][m.from * 64 + m.to] += d * d
+                    }
+                    break
+                }
+            }
+            if (legal == 0) return if (inCheck) -MATE + ply else 0
+
+            var stored = best
+            if (stored > MATE - 200) stored += ply else if (stored < -MATE + 200) stored -= ply
+            tt.keys[slot] = hash
+            tt.scores[slot] = stored
+            tt.meta[slot] = (bestMove shl 10) or (kind shl 8) or d.coerceAtMost(255)
             return best
         }
 
@@ -209,10 +320,13 @@ object Bot {
      * Scores every root move at [depth]. Scores are from the side to move's view. With a [margin] only moves within it
      * of the best are exact; the others are upper bounds. Returns null when [deadline] passed before the search finished.
      */
-    fun rootScores(pos: Position, depth: Int, deadline: Long, earlier: Set<Long>, margin: Int, first: Move? = null): List<Pair<Move, Int>>? {
+    fun rootScores(
+        pos: Position, depth: Int, deadline: Long, earlier: Set<Long>, margin: Int, first: Move? = null,
+        table: Table = Table(),
+    ): List<Pair<Move, Int>>? {
         val moves = ordered(pos, pos.legalMoves(), first)
         if (moves.isEmpty()) return emptyList()
-        val searcher = Searcher(if (depth <= 1) Long.MAX_VALUE else deadline, earlier)
+        val searcher = Searcher(if (depth <= 1) Long.MAX_VALUE else deadline, earlier, table)
         val out = ArrayList<Pair<Move, Int>>(moves.size)
         var best = -INF
         for (m in moves) {
@@ -228,10 +342,11 @@ object Bot {
     /** The best score and move found within [timeMs] or [maxDepth]. */
     fun best(pos: Position, maxDepth: Int, timeMs: Long, earlier: Set<Long> = emptySet()): Pair<Move, Int>? {
         val deadline = System.currentTimeMillis() + timeMs
+        val table = Table()
         var result: Pair<Move, Int>? = null
         var first: Move? = null
         for (d in 1..maxDepth) {
-            val scores = rootScores(pos, d, deadline, earlier, 0, first) ?: break
+            val scores = rootScores(pos, d, deadline, earlier, 0, first, table) ?: break
             if (scores.isEmpty()) return null
             val top = scores.maxByOrNull { it.second }!!
             result = top
@@ -247,14 +362,14 @@ object Bot {
         if (legal.isEmpty()) return null
         if (legal.size == 1) return legal[0]
         if (level.blunder > 0 && random.nextDouble() < level.blunder) {
-            // a blunder still avoids hanging mate in one now and then, so it looks human rather than silly
             return legal[random.nextInt(legal.size)]
         }
         val deadline = System.currentTimeMillis() + level.timeMs
+        val table = Table()
         var scores: List<Pair<Move, Int>>? = null
         var first: Move? = null
         for (d in 1..level.depth) {
-            val s = rootScores(pos, d, deadline, earlier, level.margin.coerceAtLeast(12), first) ?: break
+            val s = rootScores(pos, d, deadline, earlier, level.margin.coerceAtLeast(12), first, table) ?: break
             scores = s
             first = s.maxByOrNull { it.second }?.first
             if (s.any { it.second > MATE - 200 }) break

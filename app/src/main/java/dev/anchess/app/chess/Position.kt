@@ -237,6 +237,9 @@ class Position(
         return Position(b, !whiteToMove, rights, newEp, if (reset) 0 else halfmove + 1, if (white) fullmove else fullmove + 1)
     }
 
+    /** The position after the side to move passes (used by null-move pruning only). */
+    fun passTurn(): Position = Position(board, !whiteToMove, castling, -1, halfmove + 1, fullmove)
+
     /** All legal moves. */
     fun legalMoves(): List<Move> {
         val mover = whiteToMove

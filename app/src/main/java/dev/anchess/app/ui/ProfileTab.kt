@@ -54,6 +54,7 @@ import dev.anchess.app.AppViewModel
 import dev.anchess.app.BuildConfig
 import dev.anchess.app.R
 import dev.anchess.app.data.GameRecord
+import dev.anchess.app.data.Insights
 import java.text.DateFormat
 import java.util.Date
 
@@ -68,21 +69,14 @@ fun ProfileTab(vm: AppViewModel, onSettings: () -> Unit, modifier: Modifier = Mo
         }
         LazyColumn(Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)) {
             item {
-                Card(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            Stat(st.rating.toString(), stringResource(R.string.rating))
-                            Stat(st.wins.toString(), stringResource(R.string.wins))
-                            Stat(st.draws.toString(), stringResource(R.string.draws))
-                            Stat(st.losses.toString(), stringResource(R.string.losses))
-                        }
-                        Text(stringResource(R.string.rating_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
-                    }
-                }
+                val ins = remember(vm.history) { Insights.of(vm.history) }
+                ProfileHero(st) { vm.setName(it) }
+                RatingChartCard(st.ratings)
+                StatsCard(st, ins)
+                VsBotsCard(ins)
+                PuzzleStatsCard(st)
+                BadgesCard(st, ins)
+                Text(stringResource(R.string.rating_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
                 SectionTitle(stringResource(R.string.history))
                 if (vm.history.isEmpty()) {
                     Text(stringResource(R.string.history_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))

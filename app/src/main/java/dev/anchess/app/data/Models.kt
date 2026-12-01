@@ -23,6 +23,16 @@ data class Stats(
     val puzzleStreak: Int = 0,
     val bestStreak: Int = 0,
     val puzzleIndex: Int = 0,
+    val name: String = "",
+    val peak: Int = 800,
+    /** Rating after each rating game, oldest first, for the chart. */
+    val ratings: List<Int> = emptyList(),
+    val since: Long = 0L,
+    val winStreak: Int = 0,
+    val bestWinStreak: Int = 0,
+    /** Strength label of the strongest computer opponent beaten so far, 0 if none. */
+    val bestWinElo: Int = 0,
+    val puzzlePeak: Int = 800,
 ) {
     val games: Int get() = wins + draws + losses
 }
@@ -56,6 +66,9 @@ data class SavedGame(
     val blackMs: Long,
 )
 
+const val NAME_MAX = 20
+const val RATINGS_MAX = 80
+
 object Json {
     fun settings(s: Settings): String = JSONObject()
         .put("theme", s.theme).put("legalDots", s.legalDots).put("coords", s.coords).put("lastMove", s.lastMove)
@@ -77,7 +90,10 @@ object Json {
     fun stats(s: Stats): String = JSONObject()
         .put("rating", s.rating).put("wins", s.wins).put("draws", s.draws).put("losses", s.losses)
         .put("puzzleRating", s.puzzleRating).put("puzzlesSolved", s.puzzlesSolved).put("puzzleStreak", s.puzzleStreak)
-        .put("bestStreak", s.bestStreak).put("puzzleIndex", s.puzzleIndex).toString()
+        .put("bestStreak", s.bestStreak).put("puzzleIndex", s.puzzleIndex)
+        .put("name", s.name).put("peak", s.peak).put("ratings", s.ratings.joinToString(","))
+        .put("since", s.since).put("winStreak", s.winStreak).put("bestWinStreak", s.bestWinStreak)
+        .put("bestWinElo", s.bestWinElo).put("puzzlePeak", s.puzzlePeak).toString()
 
     fun stats(text: String?): Stats {
         val o = parse(text) ?: return Stats()
@@ -91,6 +107,14 @@ object Json {
             puzzleStreak = o.optInt("puzzleStreak", 0).coerceAtLeast(0),
             bestStreak = o.optInt("bestStreak", 0).coerceAtLeast(0),
             puzzleIndex = o.optInt("puzzleIndex", 0).coerceAtLeast(0),
+            name = o.optString("name", "").take(NAME_MAX),
+            peak = o.optInt("peak", o.optInt("rating", 800)).coerceIn(100, 3500),
+            ratings = o.optString("ratings", "").split(",").mapNotNull { it.trim().toIntOrNull() }.takeLast(RATINGS_MAX),
+            since = o.optLong("since", 0L),
+            winStreak = o.optInt("winStreak", 0).coerceAtLeast(0),
+            bestWinStreak = o.optInt("bestWinStreak", 0).coerceAtLeast(0),
+            bestWinElo = o.optInt("bestWinElo", 0).coerceAtLeast(0),
+            puzzlePeak = o.optInt("puzzlePeak", o.optInt("puzzleRating", 800)).coerceIn(100, 3500),
         )
     }
 
