@@ -33,94 +33,98 @@ object PieceArt {
         mapOf(
             Pc.P to Art(
                 listOf(
-                    p("M37,31 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0 Z"),
-                    p("M42,42 L58,42 C58,50 62,55 66,62 C67,65 67,68 66,71 L34,71 C33,68 33,65 34,62 C38,55 42,50 42,42 Z"),
-                    p("M25,87 L75,87 L75,79 C75,73 69,71 65,71 L35,71 C31,71 25,73 25,79 Z"),
+                    p("M37,30 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0 Z"),
+                    p("M35,42 Q35,38 39,38 L61,38 Q65,38 65,42 Q65,46 61,46 L39,46 Q35,46 35,42 Z"),
+                    p("M41,45 C41,55 36,62 30,72 L70,72 C64,62 59,55 59,45 Z"),
+                    p("M23,87 L77,87 Q79,87 79,84 L79,80 Q79,74 72,73 L28,73 Q21,74 21,80 L21,84 Q21,87 23,87 Z"),
                 ),
                 listOf(
-                    p("M36,73 L64,73"),
+                    p("M31,74 L69,74"),
                 ),
                 listOf(
-                    p("M42,26 C43,22 47,20 51,21"),
+                    p("M43,24 C44,21 47,19 50,19"),
                 ),
                 listOf(),
             ),
             Pc.R to Art(
                 listOf(
-                    p("M29,15 L40,15 L40,23 L45,23 L45,15 L55,15 L55,23 L60,23 L60,15 L71,15 L71,34 L65,40 L64,65 L72,71 L72,79 L28,79 L28,71 L36,65 L35,40 L29,34 Z"),
-                    p("M23,88 L77,88 L77,79 L23,79 Z"),
+                    p("M27,13 L38,13 L38,20 L44,20 L44,13 L56,13 L56,20 L62,20 L62,13 L73,13 L73,32 L66,38 L65,62 L72,69 L72,74 L28,74 L28,69 L35,62 L34,38 L27,32 Z"),
+                    p("M22,88 Q22,87 23,87 L77,87 Q78,87 78,88 L78,80 Q78,74 72,74 L28,74 Q22,74 22,80 Z"),
                 ),
                 listOf(
-                    p("M29,34 L71,34"),
-                    p("M35,40 L65,40"),
-                    p("M36,65 L64,65"),
+                    p("M28,32 L72,32"),
+                    p("M34,38 L66,38"),
+                    p("M35,62 L65,62"),
                 ),
                 listOf(
-                    p("M33,19 L33,31"),
-                    p("M39,45 L39,62"),
+                    p("M32,17 L32,29"),
+                    p("M39,43 L39,59"),
                 ),
                 listOf(),
             ),
             Pc.B to Art(
                 listOf(
-                    p("M50,12 C61,21 66,31 63,41 C62,47 58,51 55,55 L55,59 L45,59 L45,55 C42,51 38,47 37,41 C34,31 39,21 50,12 Z"),
-                    p("M45,11 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"),
-                    p("M35,59 L65,59 L67,66 L33,66 Z"),
-                    p("M39,66 L61,66 C61,72 65,76 71,80 L71,88 L29,88 L29,80 C35,76 39,72 39,66 Z"),
+                    p("M50,16 C65,26 69,38 65,48 C63,54 59,56 57,58 L57,62 L43,62 L43,58 C41,56 37,54 35,48 C31,38 35,26 50,16 Z"),
+                    p("M44,11 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z"),
+                    p("M33,62 L67,62 Q69,62 69,64 L69,67 Q69,69 67,69 L33,69 Q31,69 31,67 L31,64 Q31,62 33,62 Z"),
+                    p("M38,69 L62,69 C62,75 66,78 73,81 L73,87 L27,87 L27,81 C34,78 38,75 38,69 Z"),
                 ),
                 listOf(
-                    p("M50,22 L50,36"),
-                    p("M43,29 L57,29"),
+                    p("M47,29 L58,42"),
+                    p("M52,25 L63,38"),
                 ),
                 listOf(
-                    p("M43,28 C42,23 45,19 48,17"),
+                    p("M41,40 C39,32 42,26 46,22"),
                 ),
                 listOf(),
             ),
             Pc.N to Art(
                 listOf(
-                    p("M29,88 C27,75 30,65 37,57 C31,57 26,60 21,63 C19,58 22,51 27,45 C30,41 31,36 31,30 C32,26 35,24 38,23 L41,14 L47,21 C51,20 56,21 61,23 C73,29 79,44 77,62 C76,72 74,80 75,88 Z"),
+                    p("M28,88 C26,75 29,65 37,57 C31,57 26,60 20,64 C18,58 21,51 26,45 C29,41 30,36 30,30 C31,26 34,24 37,23 L40,13 L47,21 C51,20 56,21 61,23 C73,29 80,44 78,62 C77,72 75,80 76,88 Z"),
                 ),
                 listOf(
-                    p("M27,52 C33,50 38,46 40,41"),
-                    p("M50,26 C56,30 60,36 61,44"),
+                    p("M26,53 C32,51 37,47 39,42"),
+                    p("M50,26 C56,30 61,36 62,44"),
+                    p("M52,44 C56,48 58,54 57,62"),
                 ),
                 listOf(
-                    p("M56,27 C65,31 70,40 70,50"),
+                    p("M58,26 C67,31 72,40 72,50"),
                 ),
-                listOf(Triple(45f, 34f, 3f)),
+                listOf(Triple(44f, 33f, 3f)),
             ),
             Pc.Q to Art(
                 listOf(
-                    p("M21,30 L33,61 L37,32 L50,59 L63,32 L67,61 L79,30 L75,73 L25,73 Z"),
-                    p("M16,26 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z"),
-                    p("M30,19 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z"),
-                    p("M44.5,15 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z"),
-                    p("M59,19 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z"),
-                    p("M73,26 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z"),
-                    p("M23,88 L77,88 L77,80 C77,75 71,73 67,73 L33,73 C29,73 23,75 23,80 Z"),
+                    p("M28,68 L18,30 L34,50 L36,24 L45,48 L50,18 L55,48 L64,24 L66,50 L82,30 L72,68 Z"),
+                    p("M17,27 a5.2,5.2 0 1,0 10.4,0 a5.2,5.2 0 1,0 -10.4,0 Z"),
+                    p("M31,20 a5.2,5.2 0 1,0 10.4,0 a5.2,5.2 0 1,0 -10.4,0 Z"),
+                    p("M44.8,14 a5.2,5.2 0 1,0 10.4,0 a5.2,5.2 0 1,0 -10.4,0 Z"),
+                    p("M58.6,20 a5.2,5.2 0 1,0 10.4,0 a5.2,5.2 0 1,0 -10.4,0 Z"),
+                    p("M72.6,27 a5.2,5.2 0 1,0 10.4,0 a5.2,5.2 0 1,0 -10.4,0 Z"),
+                    p("M28,68 L72,68 C72,72 76,74 77,78 L77,84 Q77,87 74,87 L26,87 Q23,87 23,84 L23,78 C24,74 28,72 28,68 Z"),
                 ),
                 listOf(
-                    p("M29,66 L71,66"),
+                    p("M30,70 L70,70"),
+                    p("M30,76 L70,76"),
                 ),
                 listOf(
-                    p("M24,36 L32,56"),
-                    p("M18,24 C18,21 20,20 22,20"),
+                    p("M26,38 L33,56"),
+                    p("M20,26 C20,23 22,22 24,22"),
                 ),
                 listOf(),
             ),
             Pc.K to Art(
                 listOf(
-                    p("M45,6 L55,6 L55,12 L61,12 L61,20 L55,20 L55,27 L45,27 L45,20 L39,20 L39,12 L45,12 Z"),
-                    p("M50,27 C63,27 78,37 78,52 C78,60 70,64 65,66 L65,73 L35,73 L35,66 C30,64 22,60 22,52 C22,37 37,27 50,27 Z"),
-                    p("M23,88 L77,88 L77,80 C77,75 71,73 67,73 L33,73 C29,73 23,75 23,80 Z"),
+                    p("M46,4 L54,4 L54,10 L60,10 L60,17 L54,17 L54,24 L46,24 L46,17 L40,17 L40,10 L46,10 Z"),
+                    p("M50,24 C66,24 80,34 80,50 C80,58 73,62 68,64 L68,70 L32,70 L32,64 C27,62 20,58 20,50 C20,34 34,24 50,24 Z"),
+                    p("M23,87 L77,87 Q79,87 79,84 L79,79 Q79,73 72,72 L28,72 Q21,73 21,79 L21,84 Q21,87 23,87 Z"),
+                    p("M30,64 L70,64 L70,72 L30,72 Z"),
                 ),
                 listOf(
-                    p("M50,32 L50,64"),
-                    p("M30,66 L70,66"),
+                    p("M50,30 L50,62"),
+                    p("M31,64 L69,64"),
                 ),
                 listOf(
-                    p("M30,44 C32,38 37,34 42,32"),
+                    p("M28,46 C30,38 36,33 43,31"),
                 ),
                 listOf(),
             ),
@@ -128,13 +132,13 @@ object PieceArt {
     }
 
     private val WHITE_TOP = Color(0xFFFFFFFF)
-    private val WHITE_BOTTOM = Color(0xFFCDC7B4)
-    private val WHITE_LINE = Color(0xFF26262A)
-    private val WHITE_DETAIL = Color(0xFF8F8978)
-    private val BLACK_TOP = Color(0xFF66666F)
-    private val BLACK_BOTTOM = Color(0xFF1B1B1F)
-    private val BLACK_LINE = Color(0xFF050507)
-    private val BLACK_DETAIL = Color(0xFF8B8B96)
+    private val WHITE_BOTTOM = Color(0xFFD6D6DA)
+    private val WHITE_LINE = Color(0xFF4B4B52)
+    private val WHITE_DETAIL = Color(0xFF7D7D86)
+    private val BLACK_TOP = Color(0xFF64646B)
+    private val BLACK_BOTTOM = Color(0xFF26262B)
+    private val BLACK_LINE = Color(0xFF0C0C0E)
+    private val BLACK_DETAIL = Color(0xFF9A9AA4)
 
     /** Draws [piece] (see [Pc]) into the square whose top left corner is [topLeft] and whose side is [size] pixels. */
     fun DrawScope.drawPiece(piece: Int, topLeft: Offset, size: Float, alpha: Float = 1f) {
@@ -144,7 +148,7 @@ object PieceArt {
         val bottom = (if (white) WHITE_BOTTOM else BLACK_BOTTOM).copy(alpha = alpha)
         val line = (if (white) WHITE_LINE else BLACK_LINE).copy(alpha = alpha)
         val detail = (if (white) WHITE_DETAIL else BLACK_DETAIL).copy(alpha = alpha)
-        val shine = Color.White.copy(alpha = (if (white) 0.7f else 0.28f) * alpha)
+        val shine = Color.White.copy(alpha = (if (white) 0.9f else 0.30f) * alpha)
         val brush = Brush.linearGradient(listOf(top, bottom), start = Offset(20f, 10f), end = Offset(80f, 90f))
         val k = size / 100f
         withTransform({
@@ -152,7 +156,7 @@ object PieceArt {
             scale(k, k, Offset.Zero)
         }) {
             drawOval(Color.Black.copy(alpha = 0.28f * alpha), Offset(20f, 86f), Size(60f, 8f))
-            for (b in art.body) drawPath(b, line, style = Stroke(width = 6.5f, join = StrokeJoin.Round))
+            for (b in art.body) drawPath(b, line, style = Stroke(width = 4.6f, join = StrokeJoin.Round))
             for (b in art.body) drawPath(b, brush)
             for (d in art.details) drawPath(d, detail, style = Stroke(width = 2f, cap = StrokeCap.Round))
             for (s in art.shines) drawPath(s, shine, style = Stroke(width = 2.6f, cap = StrokeCap.Round))

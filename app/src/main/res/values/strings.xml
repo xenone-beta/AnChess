@@ -180,4 +180,9 @@
     <string name="pf_b_puzzles_50_d">Solve 50 puzzles</string>
     <string name="pf_b_puzzle_streak_5">Sharp eye</string>
     <string name="pf_b_puzzle_streak_5_d">Solve 5 puzzles in a row</string>
+    <string name="act_undo">Undo</string>
+    <string name="act_hint">Hint</string>
+    <string name="act_flip">Flip</string>
+    <string name="act_prev">Prev</string>
+    <string name="act_next">Next</string>
 </resources>

@@ -208,7 +208,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val clock = if (s.game.whiteToMove) s.whiteMs else s.blackMs
             // with little time left the bot thinks faster
             val capped = if (s.timed) level.copy(timeMs = minOf(level.timeMs, (clock / 25).coerceAtLeast(60))) else level
-            val move = withContext(Dispatchers.Default) { Bot.choose(pos, capped, earlier, random) }
+            val move = withContext(Dispatchers.Default) {
+                // a low priority keeps the interface smooth while the bot thinks
+                val t = Thread.currentThread()
+                val old = t.priority
+                t.priority = Thread.MIN_PRIORITY
+                try { Bot.choose(pos, capped, earlier, random) } finally { t.priority = old }
+            }
             val wait = 200 - (System.currentTimeMillis() - started)
             if (wait > 0) delay(wait)
             if (!isActive || s.finished || s.game.plyCount != plyAtStart) return@launch

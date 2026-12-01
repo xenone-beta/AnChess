@@ -35,6 +35,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -151,6 +156,7 @@ fun GameScreen(vm: AppViewModel, s: GameSession) {
                     position = pos,
                     flipped = s.flipped,
                     settings = settings,
+                    modifier = Modifier.padding(horizontal = 8.dp),
                     interactive = s.humanTurn && s.live,
                     onMove = { vm.humanMove(it) },
                     lastMove = s.shownLastMove,
@@ -167,8 +173,8 @@ fun GameScreen(vm: AppViewModel, s: GameSession) {
                     clock = if (s.timed) (if (bottomWhite) s.whiteMs else s.blackMs) else null,
                     active = !s.finished && game.plyCount > 0 && game.whiteToMove == bottomWhite,
                 )
-                if (s.thinking) {
-                    Text(stringResource(R.string.thinking), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp))
+                Box(Modifier.fillMaxWidth().height(22.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                    if (s.thinking) Text(stringResource(R.string.thinking), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
                 MoveStrip(game.sans, s.viewPly, onSelect = { s.viewPly = if (it >= game.plyCount) -1 else it }, modifier = Modifier.padding(vertical = 6.dp))
                 val note = drawNote
@@ -177,18 +183,27 @@ fun GameScreen(vm: AppViewModel, s: GameSession) {
                 }
             }
 
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { vm.undo() }, enabled = !s.finished && game.plyCount > 0) { Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(R.string.undo)) }
-                IconButton(onClick = { vm.hint() }, enabled = s.humanTurn && s.live) { Icon(Icons.Filled.Lightbulb, contentDescription = stringResource(R.string.hint)) }
-                IconButton(onClick = { s.flipped = !s.flipped }) { Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.flip)) }
-                IconButton(onClick = {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ActionButton(Icons.AutoMirrored.Filled.Undo, R.string.act_undo, !s.finished && game.plyCount > 0) { vm.undo() }
+                ActionButton(Icons.Filled.Lightbulb, R.string.act_hint, s.humanTurn && s.live) { vm.hint() }
+                ActionButton(Icons.Filled.SwapVert, R.string.act_flip, true) { s.flipped = !s.flipped }
+                ActionButton(Icons.Filled.SkipPrevious, R.string.act_prev, game.plyCount > 0) {
                     val cur = if (s.viewPly < 0) game.plyCount else s.viewPly
                     s.viewPly = (cur - 1).coerceAtLeast(0)
-                }, enabled = game.plyCount > 0) { Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.prev_move)) }
-                IconButton(onClick = {
+                }
+                ActionButton(Icons.Filled.SkipNext, R.string.act_next, !s.live) {
                     val cur = if (s.viewPly < 0) game.plyCount else s.viewPly
                     s.viewPly = if (cur + 1 >= game.plyCount) -1 else cur + 1
-                }, enabled = !s.live) { Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.next_move)) }
+                }
             }
         }
     }
@@ -253,5 +268,20 @@ fun GameScreen(vm: AppViewModel, s: GameSession) {
                 dismissButton = { TextButton(onClick = { show = false }) { Text(stringResource(R.string.close)) } },
             )
         }
+    }
+}
+
+@Composable
+private fun ActionButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, enabled: Boolean, onClick: () -> Unit) {
+    val tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+    Column(
+        Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, contentDescription = stringResource(label), tint = tint)
+        Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 1)
     }
 }

@@ -180,4 +180,9 @@
     <string name="pf_b_puzzles_50_d">Решите 50 задач</string>
     <string name="pf_b_puzzle_streak_5">Меткий глаз</string>
     <string name="pf_b_puzzle_streak_5_d">5 задач подряд без ошибок</string>
+    <string name="act_undo">Отмена</string>
+    <string name="act_hint">Совет</string>
+    <string name="act_flip">Поворот</string>
+    <string name="act_prev">Назад</string>
+    <string name="act_next">Вперёд</string>
 </resources>

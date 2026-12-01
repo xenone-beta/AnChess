@@ -11,6 +11,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
@@ -66,25 +67,25 @@ fun BoardView(
     val onDragStartNow by rememberUpdatedState(onDragStart)
     val onTapNow by rememberUpdatedState(onTap)
     val onDropNow by rememberUpdatedState(onDrop)
-    // the piece that just moved glides from its old square; a move made by dragging lands where it was dropped
-    val glide = remember { Animatable(1f) }
-    val firstRun = remember { booleanArrayOf(true) }
+    // The piece that just moved glides from its old square. The animation object is created together with the new
+    // position (remember keyed on the move), so the very first frame already draws the piece on its old square;
+    // a move made by dragging lands where it was dropped and is not animated.
     val droppedAt = remember { longArrayOf(0L) }
-    LaunchedEffect(lastMove) {
-        if (firstRun[0]) { firstRun[0] = false; return@LaunchedEffect }
-        if (lastMove == null || System.currentTimeMillis() - droppedAt[0] < 400) {
-            glide.snapTo(1f)
-        } else {
-            glide.snapTo(0f)
-            glide.animateTo(1f, tween(170, easing = FastOutSlowInEasing))
-        }
+    val firstRun = remember { booleanArrayOf(true) }
+    val glide = remember(lastMove) {
+        val skip = firstRun[0] || lastMove == null || System.currentTimeMillis() - droppedAt[0] < 400
+        firstRun[0] = false
+        Animatable(if (skip) 1f else 0f)
     }
-
+    LaunchedEffect(glide) {
+        if (glide.value < 1f) glide.animateTo(1f, tween(200, easing = FastOutSlowInEasing))
+    }
     Canvas(
         modifier
             .fillMaxWidth()
             .aspectRatio(1f)
             .shadow(8.dp, RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(8.dp))
             .pointerInput(flipped, interactive) {
                 if (!interactive) return@pointerInput
                 awaitEachGesture {
@@ -176,7 +177,7 @@ fun BoardView(
                 val from = topLeft(lastMove.from)
                 at = Offset(from.x + (at.x - from.x) * g, from.y + (at.y - from.y) * g)
             }
-            drawPiece(p, at + Offset(cell * 0.04f, cell * 0.04f), cell * 0.92f)
+            drawPiece(p, at + Offset(cell * 0.01f, cell * 0.01f), cell * 0.98f)
         }
         for (a in arrows) drawArrow(topLeft(a.from) + Offset(cell / 2, cell / 2), topLeft(a.to) + Offset(cell / 2, cell / 2), cell, arrowColor)
         if (dragFrom >= 0) {
