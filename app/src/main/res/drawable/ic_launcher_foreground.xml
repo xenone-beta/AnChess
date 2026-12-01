@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- a knight in the safe zone -->
+    <path android:fillColor="#7FB069"
+        android:pathData="M38,80 L70,80 L70,72 L66,72 C66,60 72,52 68,42 C64,32 54,28 48,30 L44,24 L40,32 C34,38 30,46 30,52 L40,56 C44,54 46,52 46,50 C46,56 38,60 38,72 Z" />
+    <path android:fillColor="#1B1F23" android:pathData="M48,38 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
+</vector>
